@@ -1,0 +1,74 @@
+person_detector:
+  ros__parameters:
+    robot_namespace: /a200_1077
+    # YOLO26n EPI, OpenVINO FP16: best.xml + best.bin + metadata.yaml.
+    model_path: /home/robot/models/best_openvino_model
+    person_classes: [person, pessoa]
+    fallen_person_classes: [fallen_person, person_fallen, pessoa_caida, "pessoa caída"]
+    helmet_classes: [helmet, capacete]
+    vest_classes: [vest, colete]
+    confidence: 0.70
+    inference_rate_hz: 5.0
+    input_size: 640
+    device: cpu
+    max_detection_distance_m: 8.0
+    depth_percentile: 30.0
+    depth_roi_scale: 0.65
+    ppe_min_containment: 0.50
+    sync_slop_s: 0.08
+    camera_frame: a200_1077/camera_0_color_optical_frame
+    base_frame: a200_1077/base_link
+    map_frame: map
+    rgb_topic: sensors/camera_0/color/image
+    depth_topic: sensors/camera_0/depth/image
+    camera_info_topic: sensors/camera_0/color/camera_info
+    debug_rate_hz: 2.0
+    debug_width: 320
+    debug_jpeg_quality: 40
+    evidence_width: 640
+    evidence_jpeg_quality: 70
+
+alert_manager:
+  ros__parameters:
+    robot_namespace: /a200_1077
+    map_frame: map
+    ppe_confirmation_count: 3
+    fallen_confirmation_count: 1
+    confirmation_window_s: 2.0
+    association_radius_m: 1.0
+    alert_cooldown_s: 10.0
+    candidate_timeout_s: 4.0
+    track_timeout_s: 30.0
+    marker_lifetime_s: 0.0
+    evidence_cache_size: 30
+    evidence_max_age_s: 1.0
+
+mqtt_notifier:
+  ros__parameters:
+    robot_namespace: /a200_1077
+    broker_host: 127.0.0.1
+    broker_port: 1883
+    person_mqtt_topic: husky/alerts/person
+    patrol_mqtt_topic: husky/events/patrol
+    status_mqtt_topic: husky/status
+    client_id: husky-store-forward
+    qos: 1
+    retain: false
+    username: ""
+    password: ""
+    queue_db_path: ~/.ros/husky_person_patrol/outbox.sqlite3
+    max_queue_messages: 2000
+    max_queue_bytes: 209715200
+    flush_period_s: 0.5
+
+waypoint_patrol:
+  ros__parameters:
+    robot_namespace: /a200_1077
+    map_frame: map
+    # Permanece desligado até os waypoints reais serem validados no RViz.
+    autostart: false
+    loop: true
+    pause_on_alert: false
+    return_to_start: true
+    action_name: follow_waypoints
+    server_timeout_s: 10.0

@@ -1,0 +1,19 @@
+{
+  "model": "models/best.pt",
+  "data": "dataset not published",
+  "split": "test",
+  "imgsz": 768,
+  "metrics": {
+    "metrics/precision(B)": 0.8822216700278962,
+    "metrics/recall(B)": 0.8970578017581983,
+    "metrics/mAP50(B)": 0.9008116755152633,
+    "metrics/mAP50-95(B)": 0.7670127089519827,
+    "fitness": 0.7670127089519827
+  },
+  "class_names": {
+    "0": "colete",
+    "1": "fallen_person",
+    "2": "helmet",
+    "3": "person"
+  }
+}

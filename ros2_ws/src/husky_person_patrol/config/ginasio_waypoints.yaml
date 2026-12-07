@@ -1,0 +1,9 @@
+# Coordenadas de MODELO. Substitua pelos pontos medidos no mapa real do ginásio.
+# O primeiro waypoint é a base/ponto inicial e também encerra cada ciclo.
+frame_id: map
+waypoints:
+  - {name: entrada,       x: 0.0, y: 0.0, yaw: 0.0, enabled: true}
+  - {name: lateral_leste, x: 4.0, y: 0.0, yaw: 1.5708, enabled: true}
+  - {name: fundo_leste,   x: 4.0, y: 6.0, yaw: 3.1416, enabled: true}
+  - {name: fundo_oeste,   x: 0.0, y: 6.0, yaw: -1.5708, enabled: true}
+

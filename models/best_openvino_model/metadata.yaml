@@ -1,0 +1,27 @@
+description: Ultralytics YOLO26n model trained on an annotated EPI dataset
+author: Ultralytics
+date: '2026-10-26T16:28:43.663270-03:00'
+version: 8.4.131
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+head: Detect
+batch: 1
+imgsz:
+- 640
+- 640
+names:
+  0: colete
+  1: fallen_person
+  2: helmet
+  3: person
+args:
+  data: null
+  batch: 1
+  fraction: 1.0
+  quantize: 16
+  dynamic: false
+  nms: false
+channels: 3
+end2end: true
