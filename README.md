@@ -1,29 +1,29 @@
-# Inspeção visual com o Husky A200
+# Husky + YOLO26: detecção de situações de risco
 
-Código e artefatos do TCC **Aplicação de Visão Computacional e Redes Neurais em Robótica Móvel para Identificação de Situações de Risco na Indústria**. Este repositório foi organizado a partir dos arquivos preservados no pen drive do projeto.
+Este é o código do meu TCC. Usei o Husky A200 para fazer uma ronda autônoma e analisar as imagens da câmera durante o percurso. O modelo procura pessoas, capacetes, coletes e pessoas fora da posição em pé.
 
-O sistema combina o Husky A200, ROS 2 Jazzy, navegação com Nav2 e um detector YOLO26n para observar pessoas, capacetes e coletes. A classe `fallen_person` foi usada na anotação para **qualquer pessoa fora da posição em pé**; sua detecção, por si só, não comprova uma queda. `colete` é o nome da classe nos pesos treinados e corresponde a *vest* no texto do trabalho.
+O robô usa ROS 2 Jazzy e Nav2. O modelo é um YOLO26n exportado para OpenVINO, para rodar na CPU do Husky. O computador remoto recebe as imagens e permite acompanhar as detecções em tempo real.
 
-## Conteúdo
+## O que tem aqui
 
-| Pasta | Conteúdo |
-| --- | --- |
-| [`ros2_ws/src`](ros2_ws/src) | Pacotes ROS 2 de mensagens, detecção, regras de EPI, alertas e ronda |
-| [`models`](models) | Pesos PyTorch, ONNX e OpenVINO exportados do treinamento |
-| [`maps`](maps) | Mapa de ocupação e configuração YAML do ambiente experimental |
-| [`results`](results) | Relatório, métricas e gráficos do treinamento e do teste |
+- [`ros2_ws/src`](ros2_ws/src): os pacotes ROS 2 de detecção, lógica de EPI, alertas e ronda por waypoints.
+- [`models`](models): o modelo treinado e as versões exportadas para ONNX e OpenVINO.
+- [`maps`](maps): o mapa usado nos testes.
+- [`results`](results): métricas e gráficos do treinamento.
 
-O conjunto de imagens e as fotografias dos participantes não estão publicados aqui.
+As fotos do dataset não estão neste repositório.
 
-## Treinamento e resultados
+## O modelo
 
-Foram anotadas 922 imagens, divididas em 738 para treinamento, 92 para validação e 92 para teste. As anotações em polígonos foram convertidas em caixas delimitadoras para o primeiro treinamento de **detecção de objetos**. O teste, feito com entrada de 768 × 768 pixels, obteve mAP@0,50 de **0,901** e mAP@0,50:0,95 de **0,767**. A exportação OpenVINO disponível em [`models/best_openvino_model`](models/best_openvino_model) usa entrada de 640 × 640 pixels para inferência na CPU do robô. As medições de tempo presentes no relatório foram feitas no computador de treinamento, não no Husky.
+Treinei o detector com **922 imagens**: 738 para treino, 92 para validação e 92 para teste. As anotações foram feitas como polígonos e convertidas em caixas para este treinamento de detecção de objetos.
 
-Os detalhes por classe e as limitações da avaliação estão em [`results/RELATORIO_TREINAMENTO.md`](results/RELATORIO_TREINAMENTO.md). Os arquivos do modelo conservam os metadados e os termos de licença indicados pelo fornecedor Ultralytics; confira esses termos antes de redistribuir ou usar comercialmente os pesos.
+No teste com imagens de **768 × 768 pixels**, o modelo chegou a **0,901 de mAP@0,50** e **0,767 de mAP@0,50:0,95**. Para usar no robô, exportei uma versão OpenVINO com entrada de **640 × 640 pixels**. Os resultados por classe estão no [relatório de treinamento](results/RELATORIO_TREINAMENTO.md).
 
-## Pacotes e execução
+Alguns nomes vêm diretamente do dataset. `colete` é a classe do *vest*. `fallen_person` inclui qualquer pessoa que não esteja em pé. Isso não significa, necessariamente, que houve uma queda.
 
-O código foi preparado para ROS 2 Jazzy no Ubuntu 24.04. `husky_person_msgs` define a mensagem de detecção. `husky_person_patrol` contém os nós de percepção, combinação das classes, alertas e ronda por waypoints. Para compilar em uma instalação ROS 2 com as dependências de [`package.xml`](ros2_ws/src/husky_person_patrol/package.xml):
+## Como começar
+
+O projeto foi preparado para **ROS 2 Jazzy no Ubuntu 24.04**. Com as dependências do [`package.xml`](ros2_ws/src/husky_person_patrol/package.xml) instaladas, compile o workspace:
 
 ```bash
 cd ros2_ws
@@ -31,9 +31,7 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-Antes de iniciar no robô, ajuste os nomes dos tópicos, o namespace, os caminhos do modelo e mapa e os parâmetros da câmera em [`husky_ginasio.yaml`](ros2_ws/src/husky_person_patrol/config/husky_ginasio.yaml). O arquivo [`ginasio_waypoints.yaml`](ros2_ws/src/husky_person_patrol/config/ginasio_waypoints.yaml) contém **quatro pontos ilustrativos**, não a rota final validada no ginásio. Não inicie uma ronda autônoma com essas coordenadas sem conferi-las no mapa e no RViz.
-
-O launch principal pode ser iniciado sem MQTT nem ronda automática:
+Antes de rodar no seu robô, ajuste os tópicos, o namespace e os caminhos do mapa e do modelo em [`husky_ginasio.yaml`](ros2_ws/src/husky_person_patrol/config/husky_ginasio.yaml). Para iniciar sem MQTT e sem disparar a ronda:
 
 ```bash
 ros2 launch husky_person_patrol ginasio_patrol.launch.py \
@@ -41,21 +39,12 @@ ros2 launch husky_person_patrol ginasio_patrol.launch.py \
   enable_mqtt:=false start_patrol:=false
 ```
 
-O limiar de confiança do detector está configurado em **0,70** nesta versão, valor adotado após os ensaios iniciais com 0,30 e falsos positivos. O resultado em operação depende também da câmera, iluminação, distância e associação entre pessoa e EPI.
+O arquivo de [waypoints](ros2_ws/src/husky_person_patrol/config/ginasio_waypoints.yaml) tem **quatro coordenadas de exemplo**. Elas precisam ser substituídas e conferidas no mapa antes de colocar o robô para andar sozinho.
 
-Os componentes de MQTT e da interface web permanecem no código como implementação experimental. **Não há validação de armazenamento de ocorrências nem de funcionamento da interface gráfica** neste repositório. A visualização em tempo real das detecções no computador remoto foi a forma de acompanhamento empregada nos ensaios.
+Nos testes, aumentei o limiar de confiança de **0,30 para 0,70** para reduzir os falsos positivos. O valor atual no código é 0,70.
 
-## Configuração local
+## O que ainda é experimental
 
-Os endereços de rede e credenciais de exemplo devem ser substituídos na implantação. Não publique senhas, fotografias de participantes, bancos de ocorrências ou arquivos `.env` neste repositório. A comunicação entre o Husky e o computador remoto requer configuração compatível de ROS 2/DDS e conectividade na rede local.
+O código de MQTT e da interface web está aqui porque faz parte do desenvolvimento, mas **o registro de ocorrências na interface não foi validado**. O que foi acompanhado nos testes foram as detecções em tempo real no computador remoto.
 
-## Verificação do código
-
-O teste isolado da regra de associação pessoa/EPI pode ser executado com:
-
-```bash
-cd ros2_ws/src/husky_person_patrol
-python3 -m pytest test/test_safety_logic.py
-```
-
-Esse teste não substitui a avaliação do detector e da navegação no robô.
+Os pesos do modelo mantêm os metadados e os termos de licença da Ultralytics. Confira esses termos antes de redistribuir ou usar os pesos comercialmente.
