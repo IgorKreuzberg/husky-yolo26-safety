@@ -2,33 +2,17 @@
 <package format="3">
   <name>husky_person_patrol</name>
   <version>0.1.0</version>
-  <description>Ronda por waypoints com detecção e alerta de pessoas para o Husky.</description>
-  <maintainer email="robotica@example.com">Equipe Husky</maintainer>
+  <description>Detecção visual de pessoas e equipamentos de proteção no Husky A200.</description>
+  <maintainer email="IgorKreuzberg@users.noreply.github.com">Igor Felipe Kreuzberg</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_python</buildtool_depend>
   <depend>rclpy</depend>
   <depend>sensor_msgs</depend>
-  <depend>std_msgs</depend>
-  <depend>geometry_msgs</depend>
-  <depend>visualization_msgs</depend>
-  <depend>nav_msgs</depend>
-  <depend>nav2_msgs</depend>
-  <depend>action_msgs</depend>
-  <depend>tf2_ros</depend>
   <depend>cv_bridge</depend>
-  <depend>message_filters</depend>
-  <depend>husky_person_msgs</depend>
   <exec_depend>python3-opencv</exec_depend>
-  <exec_depend>python3-yaml</exec_depend>
-  <exec_depend>python3-paho-mqtt</exec_depend>
-  <exec_depend>python3-flask</exec_depend>
-  <exec_depend>python3-waitress</exec_depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
-  <exec_depend>nav2_map_server</exec_depend>
-  <exec_depend>nav2_lifecycle_manager</exec_depend>
-  <exec_depend>rviz2</exec_depend>
   <test_depend>python3-pytest</test_depend>
   <export><build_type>ament_python</build_type></export>
 </package>
