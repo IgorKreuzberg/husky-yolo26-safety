@@ -9,7 +9,7 @@ WAYPOINTS="${HUSKY_WAYPOINTS:-$WORKSPACE/src/husky_person_patrol/config/ginasio_
 NAMESPACE="${HUSKY_NAMESPACE:-/a200_1077}"
 SCAN_TOPIC="${HUSKY_SCAN_TOPIC:-$NAMESPACE/sensors/lidar3d_0/scan}"
 AMCL_POSE_TOPIC="${HUSKY_AMCL_POSE_TOPIC:-$NAMESPACE/amcl_pose}"
-# Os waypoints fornecidos ainda são exemplos. Habilite somente após validá-los no RViz.
+# Habilite a ronda somente após criar e validar os waypoints no mapa pelo RViz.
 AUTO_PATROL="${HUSKY_AUTO_PATROL:-false}"
 
 if tmux has-session -t "$SESSION" 2>/dev/null; then

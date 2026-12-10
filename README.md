@@ -39,7 +39,7 @@ ros2 launch husky_person_patrol ginasio_patrol.launch.py \
   enable_mqtt:=false start_patrol:=false
 ```
 
-O arquivo de [waypoints](ros2_ws/src/husky_person_patrol/config/ginasio_waypoints.yaml) tem **quatro coordenadas de exemplo**. Elas precisam ser substituídas e conferidas no mapa antes de colocar o robô para andar sozinho.
+O arquivo de waypoints não é publicado no repositório. Defina e confira os pontos no seu mapa antes de iniciar a ronda. Salve as coordenadas em `ros2_ws/src/husky_person_patrol/config/ginasio_waypoints.yaml` ou informe outro caminho com o argumento `waypoints_file` no launch. Mantenha `start_patrol:=false` até validar a rota no RViz.
 
 Nos testes, aumentei o limiar de confiança de **0,30 para 0,70** para reduzir os falsos positivos. O valor atual no código é 0,70.
 

@@ -22,3 +22,4 @@ data/
 *.mov
 *.jpeg
 *.jpg
+ros2_ws/src/husky_person_patrol/config/ginasio_waypoints.yaml
